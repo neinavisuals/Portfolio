@@ -1,0 +1,33 @@
+VIDEOS SELBST HOSTEN – neina.visuals
+=====================================
+
+Lege deine Videos als MP4 genau mit diesen Namen in diesen Ordner (video/):
+
+  showreel.mp4              (Showreel oben)
+  look-in-my-eyes.mp4
+  empire-state-of-mind.mp4
+  late-season-sessions.mp4
+  plot-twist.mp4
+  late-night-drive.mp4
+
+Die Seite merkt automatisch, welche Datei da ist, und spielt sie direkt ab.
+Fehlt eine Datei, wird für dieses Video weiterhin YouTube verwendet.
+Du kannst also auch nur einzelne Videos umstellen.
+
+WICHTIG – DATEIGRÖSSE
+Netlify Free hat ein festes Monatslimit (rund 15 GB Datenübertragung).
+Jedes Abspielen zählt. Deshalb: Videos fürs Web klein exportieren!
+
+Empfohlen:
+  - 1080p, H.264 (MP4), ca. 4 Mbit/s  → ca. 30 MB pro Minute
+  - oder 720p, ca. 2,5 Mbit/s          → ca. 19 MB pro Minute
+  - Ton AAC 128 kbit/s
+  - In Premiere/DaVinci: Haken bei "Für Web optimieren" / "Fast Start"
+
+Mit ffmpeg (Befehl pro Video):
+  ffmpeg -i ORIGINAL.mov -c:v libx264 -preset slow -crf 24 -maxrate 4M -bufsize 8M -vf "scale=-2:1080" -c:a aac -b:a 128k -movflags +faststart showreel.mp4
+
+Danach den ganzen Ordner "neina-visuals" wieder bei Netlify unter
+Deploys per Drag & Drop hochladen.
+
+Datei über 100 MB? Dann lieber kürzen oder auf 720p gehen.
