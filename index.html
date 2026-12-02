@@ -514,6 +514,7 @@ figure{
   height:100%;
   object-fit:cover;
   object-position:72% 30%;
+  transition:opacity .45s var(--ease);
 }
 @media(max-width:860px){
   .about-grid{grid-template-columns:1fr}
@@ -709,7 +710,7 @@ dialog[open]{display:grid;grid-template-rows:1fr auto;place-items:center}
       <figure><button type="button" class="ph" data-full="img/s11.webp" aria-label="Bild vergrößern"><img src="img/s11-700.webp" srcset="img/s11-700.webp 700w, img/s11.webp 866w" sizes="(max-width:560px) 50vw, 33vw" width="866" height="1299" alt="" loading="lazy" decoding="async"></button></figure>
     </div>
 
-    <!-- Übergangs-Button im Day-Mode (scrollt ganz nach oben zum Header) -->
+    <!-- Übergangs-Button im Day-Mode -->
     <div class="mode-bridge">
       <button type="button" class="bridge-btn" data-bridge-to="night">
         <span class="bridge-label">
@@ -747,7 +748,7 @@ dialog[open]{display:grid;grid-template-rows:1fr auto;place-items:center}
       <figure><button type="button" class="ph" data-full="img/n08.webp" aria-label="Bild vergrößern"><img src="img/n08-700.webp" srcset="img/n08-700.webp 700w, img/n08.webp 1040w" sizes="(max-width:560px) 50vw, 33vw" width="1040" height="1300" alt="" loading="lazy" decoding="async"></button></figure>
     </div>
 
-    <!-- Übergangs-Button im Night-Mode (scrollt ganz nach oben zum Header) -->
+    <!-- Übergangs-Button im Night-Mode -->
     <div class="mode-bridge">
       <button type="button" class="bridge-btn" data-bridge-to="day">
         <span class="bridge-label">
@@ -761,7 +762,7 @@ dialog[open]{display:grid;grid-template-rows:1fr auto;place-items:center}
 
 </div>
 
-<!-- KAPITEL 03: ABOUT (In beiden Modi sichtbar, einheitliches Porträt) -->
+<!-- KAPITEL 03: ABOUT (In beiden Modi sichtbar, Porträt wechselt dynamisch) -->
 <section id="about"><div class="wrap rv">
   <div class="chapter-head">
     <span class="mono">KAPITEL 03 — BEHIND THE LENS</span>
@@ -781,7 +782,10 @@ dialog[open]{display:grid;grid-template-rows:1fr auto;place-items:center}
       </div>
     </div>
     <div class="about-portrait">
-      <img src="img/jakob.webp" alt="Jakob Neunteufel" width="1179" height="1572" loading="lazy">
+      <!-- Tageslicht-Porträt -->
+      <img class="only-day" src="img/jakob.webp" alt="Jakob Neunteufel" width="1179" height="1572" loading="lazy">
+      <!-- Nacht-Porträt (Platzhalter) -->
+      <img class="only-night" src="img/jakob-night.webp" alt="Jakob Neunteufel bei Nacht" width="1179" height="1572" loading="lazy">
     </div>
   </div>
 </div></section>
@@ -833,9 +837,7 @@ dialog[open]{display:grid;grid-template-rows:1fr auto;place-items:center}
       <h3>Hosting und Server-Logfiles</h3>
       <p>Diese Website wird über GitHub Pages (GitHub, Inc., USA) bereitgestellt. Beim Aufruf verarbeitet der Hoster technisch notwendige Verbindungsdaten wie IP-Adresse, Datum und Uhrzeit sowie den abgerufenen Inhalt. Rechtsgrundlage ist unser berechtigtes Interesse an einem sicheren und stabilen Betrieb (Art. 6 Abs. 1 lit. f DSGVO). Eine Übermittlung in die USA stützt sich auf den EU-US Data Privacy Framework bzw. Standardvertragsklauseln.</p>
       <h3>Cookies, Tracking und Schriften</h3>
-      <p>Es werden keine Cookies zu Tracking- oder Analysezwecken gesetzt. Alle Schriften und Vorschaubilder werden lokal geladen, es besteht keine Verbindung zu Google Fonts.</p>
-      <h3>Webanalyse (Cloudflare Web Analytics)</h3>
-      <p>Diese Website nutzt „Cloudflare Web Analytics“, einen datenschutzfreundlichen Analysedienst der Cloudflare, Inc. (101 Townsend St, San Francisco, CA 94107, USA). Der Dienst verwendet keine Cookies, speichert keine personenbezogenen Daten oder IP-Adressen und ermöglicht kein Tracking über verschiedene Websites hinweg. Die Auswertung erfolgt ausschließlich anonymisiert auf Basis technischer Verbindungsdaten (z. B. Seitenaufrufe, Gerätetyp und ungefähre Region) auf Grundlage unseres berechtigten Interesses an der Optimierung unseres Webangebots (Art. 6 Abs. 1 lit. f DSGVO).</p>
+      <p>Es werden keine Cookies zu Tracking- oder Analysezwecken gesetzt und keine Analyse-Tools eingesetzt. Alle Schriften und Vorschaubilder werden lokal geladen, es besteht keine Verbindung zu Google Fonts.</p>
       <h3>Videos</h3>
       <p>Videos werden lokal abgespielt oder erst nach deinem Klick über youtube-nocookie.com (Google Ireland Ltd.) geladen. Erst dann wird deine IP-Adresse an YouTube übermittelt. Rechtsgrundlage ist deine Einwilligung durch den Klick (Art. 6 Abs. 1 lit. a DSGVO).</p>
       <h3>Personenabbildungen</h3>
@@ -943,7 +945,7 @@ const root=document.documentElement;
 const metaTheme=document.getElementById('meta-theme');
 const switchBtn=document.getElementById('mode-switch');
 
-function setMode(mode,{updateHash=true,scrollToTop=false}={}){
+function setMode(mode,{updateHash=true,scrollToGallery=false}={}){
   const target=mode==='night'?'night':'day';
   const current=root.getAttribute('data-mode');
 
@@ -967,31 +969,32 @@ function setMode(mode,{updateHash=true,scrollToTop=false}={}){
     }
   }
 
-  if(scrollToTop){
-    window.scrollTo({top:0,behavior:'smooth'});
+  if(scrollToGallery){
+    const gal=document.getElementById('gallery');
+    if(gal)gal.scrollIntoView({behavior:'smooth',block:'start'});
   }
 }
 
-// Switch im Header (kein Scrollen)
+// Switch im Header
 if(switchBtn){
   switchBtn.addEventListener('click',()=>{
     const next=root.getAttribute('data-mode')==='night'?'day':'night';
-    setMode(next,{updateHash:true,scrollToTop:false});
+    setMode(next,{updateHash:true,scrollToGallery:false});
   });
 }
 
-// Optionaler Pill-Button im Hero (kein Scrollen)
+// Optionaler Pill-Button im Hero
 document.querySelectorAll('[data-toggle-mode]').forEach(btn=>{
   btn.addEventListener('click',()=>{
     const next=root.getAttribute('data-mode')==='night'?'day':'night';
-    setMode(next,{updateHash:true,scrollToTop:false});
+    setMode(next,{updateHash:true,scrollToGallery:false});
   });
 });
 
-// Großer Übergangs-Button unterhalb der Galerien (wechselt Modus + scrollt ganz nach oben zum Header)
+// Übergangs-Buttons unterhalb der Galerien (wechselt Modus + scrollt sanft zur Galerie)
 document.querySelectorAll('[data-bridge-to]').forEach(btn=>{
   btn.addEventListener('click',()=>{
-    setMode(btn.dataset.bridgeTo,{updateHash:true,scrollToTop:true});
+    setMode(btn.dataset.bridgeTo,{updateHash:true,scrollToGallery:true});
   });
 });
 
@@ -999,7 +1002,7 @@ document.querySelectorAll('[data-bridge-to]').forEach(btn=>{
 function handleHash(){
   const h=location.hash.slice(1).toLowerCase();
   if(h==='night'||h==='day'){
-    setMode(h,{updateHash:false,scrollToTop:false});
+    setMode(h,{updateHash:false,scrollToGallery:false});
     return;
   }
   const el=document.getElementById(location.hash.slice(1));
@@ -1076,6 +1079,5 @@ lb.addEventListener('touchend',e=>{
   tx=null;
 });
 </script>
-<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "1d7884405cbb4cc4b974b8581e9a1528"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
