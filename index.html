@@ -250,7 +250,7 @@ h1 .dot{color:var(--accent);transition:color var(--theme-dur) var(--ease)}
   background:#090b0a;
   container-type:inline-size;
 }
-.reel-stage .yt{aspect-ratio:21/9;min-height:260px;width:100%}
+.reel-stage .yt{aspect-ratio:16/9;width:100%}
 @media(max-width:760px){
   .reel-stage .yt{aspect-ratio:16/9;min-height:0}
   .masthead-meta{padding-bottom:0;border-bottom:0}
@@ -308,6 +308,7 @@ h1 .dot{color:var(--accent);transition:color var(--theme-dur) var(--ease)}
 .yt:hover .play-circle{transform:scale(1.08)}
 .yt:hover img{transform:scale(1.02)}
 .yt iframe,.yt video{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:3;background:#000}
+.yt video{object-fit:cover}
 
 /* ---------- Editorial Index-Leiste ---------- */
 .index-bar{
@@ -837,7 +838,7 @@ dialog[open]{display:grid;grid-template-rows:1fr auto;place-items:center}
       <h3>Webanalyse (Cloudflare Web Analytics)</h3>
       <p>Diese Website nutzt „Cloudflare Web Analytics“, einen datenschutzfreundlichen Analysedienst der Cloudflare, Inc. (101 Townsend St, San Francisco, CA 94107, USA). Der Dienst verwendet keine Cookies, speichert keine personenbezogenen Daten oder IP-Adressen und ermöglicht kein Tracking über verschiedene Websites hinweg. Die Auswertung erfolgt ausschließlich anonymisiert auf Basis technischer Verbindungsdaten (z. B. Seitenaufrufe, Gerätetyp und ungefähre Region) auf Grundlage unseres berechtigten Interesses an der Optimierung unseres Webangebots (Art. 6 Abs. 1 lit. f DSGVO).</p>
       <h3>Videos</h3>
-      <p>Videos werden lokal abgespielt oder erst nach deinem Klick über youtube-nocookie.com (Google Ireland Ltd.) geladen. Erst dann wird deine IP-Adresse an YouTube übermittelt. Rechtsgrundlage ist deine Einwilligung durch den Klick (Art. 6 Abs. 1 lit. a DSGVO).</p>
+      <p>Die Videos werden direkt von dieser Website abgespielt, es werden dafür keine Daten an Dritte übermittelt.</p>
       <h3>Personenabbildungen</h3>
       <p>Auf den Fotos und in den Videos dieser Website sind teils Personen zu sehen (z. B. bei Veranstaltungen und Shootings). Die Veröffentlichung erfolgt mit Einwilligung der abgebildeten Personen bzw. auf Grundlage meines berechtigten Interesses an der Präsentation meiner Arbeit, soweit die Interessen der Abgebildeten nicht überwiegen (Art. 6 Abs. 1 lit. a bzw. f DSGVO). Wenn du dich auf einem Bild erkennst und es entfernt haben möchtest, schreib mir eine kurze Nachricht, das Bild wird umgehend gelöscht.</p>
       <h3>Externe Links</h3>
@@ -899,14 +900,6 @@ const relayoutGrids=(function(){
 })();
 
 // 2. Videos erst nach Klick laden (inkl. Reset-Möglichkeit bei Moduswechsel)
-function ytFrame(w){
-  const f=document.createElement('iframe');
-  f.src='https://www.youtube-nocookie.com/embed/'+w.dataset.id+'?autoplay=1&rel=0';
-  f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
-  f.allowFullscreen=true;
-  f.title=w.dataset.t;
-  return f;
-}
 function resetAllVideos(){
   document.querySelectorAll('.yt').forEach(w=>{
     const media=w.querySelector('video,iframe');
@@ -916,25 +909,15 @@ function resetAllVideos(){
 document.querySelectorAll('.yt').forEach(w=>{
   const b=w.querySelector('button');
   w._btn=b;
-  if(w.dataset.src&&location.protocol.startsWith('http')){
-    fetch(w.dataset.src,{method:'HEAD'}).then(r=>{
-      if(r.ok&&(r.headers.get('content-type')||'').startsWith('video'))w.dataset.local='1';
-    }).catch(()=>{});
-  }
   b.addEventListener('click',()=>{
     document.querySelectorAll('.yt video').forEach(v=>v.pause());
-    if(w.dataset.local){
-      const v=document.createElement('video');
-      v.src=w.dataset.src;
-      v.poster=w.querySelector('img').currentSrc;
-      v.controls=true;v.playsInline=true;v.preload='metadata';
-      v.setAttribute('aria-label',w.dataset.t);
-      v.addEventListener('error',()=>v.replaceWith(ytFrame(w)));
-      b.replaceWith(v);
-      v.play().catch(()=>{});
-    }else{
-      b.replaceWith(ytFrame(w));
-    }
+    const v=document.createElement('video');
+    v.src=w.dataset.src;
+    v.poster=w.querySelector('img').currentSrc;
+    v.controls=true;v.playsInline=true;v.muted=true;v.preload='metadata';
+    v.setAttribute('aria-label',w.dataset.t);
+    b.replaceWith(v);
+    v.play().catch(()=>{});
   });
 });
 
